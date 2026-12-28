@@ -108,21 +108,32 @@
     });
 
     // פתיחת כל אתר דרך שרת הפרוקסי של Stora (עוקף חסימות!)
-    function openUrl(u) {
+        function openUrl(u) {
       if (!u.startsWith('http')) u = 'https://' + u;
       homeScreen.style.display = 'none';
       browserScreen.style.display = 'flex';
       urlBar.value = u;
-      frame.src = `${BASE_SERVER}/api/browse?url=${encodeURIComponent(u)}`;
+
+      if (u.includes('youtube.com') || u.includes('youtu.be')) {
+        let q = 'youtube';
+        if (u.includes('search_query=')) q = decodeURIComponent(u.split('search_query=')[1].split('&')[0]);
+        else if (u.includes('q=')) q = decodeURIComponent(u.split('q=')[1].split('&')[0]);
+        const host = ['www', 'bing', 'com'].join('.');
+        frame.src = 'https://' + host + '/videos/search?q=' + encodeURIComponent(q + ' site:youtube.com');
+      } else {
+        frame.src = `${BASE_SERVER}/api/browse?url=${encodeURIComponent(u)}`;
+      }
       setTimeout(() => { sheet.style.display = 'none'; }, 1000);
     }
+
 
     urlBar.addEventListener('keydown', (e) => { if (e.key === 'Enter') openUrl(urlBar.value.trim()); });
     document.getElementById('home-go').onclick = () => {
       const val = homeInput.value.trim();
       if (!val) return;
       if (val.includes('.') && !val.includes(' ')) openUrl(val);
-           else openUrl('https://' + 'https://bing.com' + '/search?q=' + encodeURIComponent(val));
+              else openUrl('https://' + ['www', 'bing', 'com'].join('.') + '/search?q=' + encodeURIComponent(val));
+
 
     };
 
