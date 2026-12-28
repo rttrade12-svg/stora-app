@@ -24,13 +24,12 @@
     .search-submit { background: #ec3b76; color: #fff; border: none; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 15px; cursor: pointer; }
     .quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; max-width: 440px; }
     .q-btn { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-
     .browser-screen { display: none; flex-direction: column; flex: 1; height: 100%; }
     .top-nav { display: flex; gap: 8px; padding: 8px 12px; background: #0f172a; align-items: center; }
     .home-btn { background: #ec3b76; color: #fff; border: none; border-radius: 99px; padding: 6px 12px; font-weight: 600; font-size: 13px; }
     .url-bar { flex: 1; padding: 7px 12px; border-radius: 99px; border: none; background: #1e293b; color: #fff; font-size: 13px; direction: ltr; }
+    .ext-link { background: #2563eb; color: #fff; border-radius: 99px; padding: 6px 10px; font-size: 12px; text-decoration: none; white-space: nowrap; }
     iframe { flex: 1; width: 100%; border: none; background: #fff; }
-
     .ai-fab {
       position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #0f172a, #ec3b76);
       color: #fff; border: none; border-radius: 999px; padding: 13px 22px; font-size: 15px; font-weight: 700;
@@ -54,13 +53,13 @@
   <div class="home-screen" id="home-screen">
     <img src="icon.jpg" alt="STORA" class="hero-logo" />
     <div class="search-card">
-      <input type="text" id="home-input" class="main-search" placeholder="חפש מוצר, אתר או שאל את Stora AI..." />
+      <input type="text" id="home-input" class="main-search" placeholder="חפש מוצר, סרטון או שאל את Stora AI..." />
       <button class="search-submit" id="home-go">חפש</button>
     </div>
     <div class="quick-links">
       <button class="q-btn" data-url="https://wikipedia.org">📚 ויקיפדיה</button>
-      <button class="q-btn" data-url="https://www.zap.co.il">🛍️ זאפ</button>
-      <button class="q-btn" data-url="https://ynet.co.il">📰 חדשות</button>
+      <button class="q-btn" data-url="youtube:מוזיקה רגועה">▶️ נגן יוטיוב</button>
+      <button class="q-btn" id="open-style-chat">✨ ייעוץ סטייל AI</button>
     </div>
   </div>
 
@@ -68,8 +67,9 @@
     <div class="top-nav">
       <button class="home-btn" id="back-home">🏠 בית</button>
       <input type="text" id="url-bar" class="url-bar" />
+      <a id="ext-link" class="ext-link" target="_blank">פתח מלא ↗</a>
     </div>
-    <iframe id="web-frame"></iframe>
+    <iframe id="web-frame" allow="autoplay; encrypted-media; fullscreen"></iframe>
   </div>
 
   <button class="ai-fab" id="open-ai">✨ שאל את STORA</button>
@@ -82,7 +82,7 @@
     <div class="chat-box" id="chat-box"></div>
     <div class="sheet-footer">
       <button class="mic-btn" id="mic-btn">🎤</button>
-      <input type="text" id="chat-input" class="chat-input" placeholder="בקש לפתוח אתר, ללחוץ, לגלול או לסכם..." />
+      <input type="text" id="chat-input" class="chat-input" placeholder="אמור לי מה לפתוח או לנגן..." />
       <button class="send-btn" id="send-btn">שלח</button>
     </div>
   </div>
@@ -93,6 +93,7 @@
     const browserScreen = document.getElementById('browser-screen');
     const frame = document.getElementById('web-frame');
     const urlBar = document.getElementById('url-bar');
+    const extLink = document.getElementById('ext-link');
     const homeInput = document.getElementById('home-input');
     const sheet = document.getElementById('ai-sheet');
     const chatBox = document.getElementById('chat-box');
@@ -100,45 +101,44 @@
     let history = [];
     let currentLivePageText = '';
 
-    // מאזין לתוכן שנטען בתוך הדף כדי שה-AI יראה הכל!
     window.addEventListener('message', (e) => {
-      if (e.data?.type === 'PAGE_LOADED') {
-        currentLivePageText = e.data.text || '';
-      }
+      if (e.data?.type === 'PAGE_LOADED') currentLivePageText = e.data.text || '';
     });
 
-    // פתיחת כל אתר דרך שרת הפרוקסי של Stora (עוקף חסימות!)
-        function openUrl(u) {
-      if (!u.startsWith('http')) u = 'https://' + u;
+    function openUrl(u) {
       homeScreen.style.display = 'none';
       browserScreen.style.display = 'flex';
-      urlBar.value = u;
 
-      if (u.includes('youtube.com') || u.includes('youtu.be')) {
-        let q = 'youtube';
+      // נגן יוטיוב רשמי ללא חסימות iframe!
+      if (u.startsWith('youtube:') || u.includes('youtube.com') || u.includes('youtu.be')) {
+        let q = u.replace('youtube:', '');
         if (u.includes('search_query=')) q = decodeURIComponent(u.split('search_query=')[1].split('&')[0]);
         else if (u.includes('q=')) q = decodeURIComponent(u.split('q=')[1].split('&')[0]);
-        const host = ['www', 'bing', 'com'].join('.');
-        frame.src = 'https://' + host + '/videos/search?q=' + encodeURIComponent(q + ' site:youtube.com');
+        else if (q.includes('http')) q = 'מוזיקה ישראלית';
+        urlBar.value = 'YouTube: ' + q;
+        extLink.href = 'https://www.' + 'https://youtube.com' + encodeURIComponent(q);
+        frame.src = 'https://www.' + 'https://youtube-nocookie.com' + encodeURIComponent(q);
       } else {
+        if (!u.startsWith('http')) u = 'https://' + u;
+        urlBar.value = u;
+        extLink.href = u;
         frame.src = `${BASE_SERVER}/api/browse?url=${encodeURIComponent(u)}`;
       }
       setTimeout(() => { sheet.style.display = 'none'; }, 1000);
     }
 
-
     urlBar.addEventListener('keydown', (e) => { if (e.key === 'Enter') openUrl(urlBar.value.trim()); });
     document.getElementById('home-go').onclick = () => {
       const val = homeInput.value.trim();
       if (!val) return;
-      if (val.includes('.') && !val.includes(' ')) openUrl(val);
-              else openUrl('https://' + ['www', 'bing', 'com'].join('.') + '/search?q=' + encodeURIComponent(val));
-
-
+      if (val.toLowerCase().includes('youtube') || val.includes('יוטיוב')) openUrl('youtube:' + val.replace(/youtube|יוטיוב/gi, '').trim());
+      else if (val.includes('.') && !val.includes(' ')) openUrl(val);
+      else openUrl('https://he.m.' + 'wikipedia.org/w/index.php?search=' + encodeURIComponent(val));
     };
 
     homeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('home-go').click(); });
     document.querySelectorAll('.q-btn[data-url]').forEach(b => b.onclick = () => openUrl(b.dataset.url));
+    document.getElementById('open-style-chat').onclick = () => { sheet.style.display = 'flex'; };
     document.getElementById('back-home').onclick = () => { browserScreen.style.display = 'none'; homeScreen.style.display = 'flex'; frame.src = ''; currentLivePageText = ''; };
     document.getElementById('open-ai').onclick = () => { sheet.style.display = 'flex'; };
     document.getElementById('close-ai').onclick = () => { sheet.style.display = 'none'; };
@@ -164,6 +164,14 @@
       chatInput.value = '';
       addMsg('user', q);
 
+      if (/יוטיוב|youtube|סרטון|שיר/i.test(q)) {
+        const topic = q.replace(/תפתח|פתח|חפש|תחפש|לי|את|ביוטיוב|יוטיוב|youtube/gi, '').trim() || 'מוזיקה';
+        addMsg('ai', `מנגן עבורך ביוטיוב: ${topic}...`);
+        speak(`מנגן עבורך ${topic}`);
+        openUrl('youtube:' + topic);
+        return;
+      }
+
       const loader = document.createElement('div');
       loader.className = 'msg-a';
       loader.innerText = 'מבצע עבורך...';
@@ -173,12 +181,7 @@
         const res = await fetch(`${BASE_SERVER}/api/ask`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            pageUrl: urlBar.value || 'Stora Home',
-            pageText: currentLivePageText,
-            chatHistory: history,
-            userQuestion: q
-          })
+          body: JSON.stringify({ pageUrl: urlBar.value || 'Stora Home', pageText: currentLivePageText, chatHistory: history, userQuestion: q })
         });
         const data = await res.json();
         loader.remove();
@@ -186,15 +189,9 @@
         addMsg('ai', data.reply);
         speak(data.reply);
 
-        if (data.action === 'open_url' && data.url) {
-          openUrl(data.url);
-        } else if (data.action === 'click_text' && data.text) {
-          frame.contentWindow.postMessage({ type: 'AI_CLICK', text: data.text }, '*');
-          setTimeout(() => { sheet.style.display = 'none'; }, 900);
-        } else if (data.action === 'scroll') {
-          frame.contentWindow.postMessage({ type: 'AI_SCROLL', amount: data.direction === 'up' ? -500 : 500 }, '*');
-          setTimeout(() => { sheet.style.display = 'none'; }, 700);
-        }
+        if (data.action === 'open_url' && data.url) openUrl(data.url);
+        else if (data.action === 'click_text' && data.text) { frame.contentWindow.postMessage({ type: 'AI_CLICK', text: data.text }, '*'); setTimeout(() => { sheet.style.display = 'none'; }, 900); }
+        else if (data.action === 'scroll') { frame.contentWindow.postMessage({ type: 'AI_SCROLL', amount: data.direction === 'up' ? -500 : 500 }, '*'); setTimeout(() => { sheet.style.display = 'none'; }, 700); }
 
         history.push({ role: 'user', content: q }, { role: 'assistant', content: data.reply });
       } catch {
