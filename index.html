@@ -4,10 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Stora AI</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon.jpg" />
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
   <link rel="apple-touch-icon" href="icon.jpg" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
@@ -16,24 +15,23 @@
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; background: linear-gradient(180deg, #fff5f8 0%, #ffffff 65%);
     }
-    .hero-logo {
-      width: 180px; height: 180px; object-fit: contain; margin-bottom: 20px;
-      filter: drop-shadow(0 10px 20px rgba(236, 59, 118, 0.18));
-    }
+    .hero-logo { width: 175px; height: 175px; object-fit: contain; margin-bottom: 18px; filter: drop-shadow(0 10px 20px rgba(236, 59, 118, 0.18)); }
     .search-card {
       width: 100%; max-width: 440px; display: flex; gap: 8px; background: #fff;
-      padding: 6px; border-radius: 999px; border: 2px solid #f472b6;
-      box-shadow: 0 8px 24px rgba(236, 59, 118, 0.12);
+      padding: 6px; border-radius: 999px; border: 2px solid #f472b6; box-shadow: 0 8px 24px rgba(236, 59, 118, 0.12);
     }
     .main-search { flex: 1; border: none; outline: none; padding: 10px 16px; font-size: 16px; color: #111827; background: transparent; }
     .search-submit { background: #ec3b76; color: #fff; border: none; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 15px; cursor: pointer; }
-    .quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; max-width: 440px; }
+    .quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; max-width: 440px; }
     .q-btn { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
     .browser-screen { display: none; flex-direction: column; flex: 1; height: 100%; }
     .top-nav { display: flex; gap: 8px; padding: 8px 12px; background: #0f172a; align-items: center; }
     .home-btn { background: #ec3b76; color: #fff; border: none; border-radius: 99px; padding: 6px 12px; font-weight: 600; font-size: 13px; }
     .url-bar { flex: 1; padding: 7px 12px; border-radius: 99px; border: none; background: #1e293b; color: #fff; font-size: 13px; direction: ltr; }
+    .ext-btn { background: #2563eb; color: #fff; border: none; border-radius: 99px; padding: 6px 10px; font-size: 12px; text-decoration: none; }
     iframe { flex: 1; width: 100%; border: none; background: #fff; }
+
     .ai-fab {
       position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #0f172a, #ec3b76);
       color: #fff; border: none; border-radius: 999px; padding: 13px 22px; font-size: 15px; font-weight: 700;
@@ -62,7 +60,7 @@
     </div>
     <div class="quick-links">
       <button class="q-btn" data-url="https://wikipedia.org">📚 ויקיפדיה</button>
-      <button class="q-btn" data-url="https://zap.co.il">🛍️ זאפ השוואת מחירים</button>
+      <button class="q-btn" data-url="https://bing.com">🔍 חיפוש ברשת</button>
       <button class="q-btn" id="open-style-chat">✨ ייעוץ סטייל אישי</button>
     </div>
   </div>
@@ -71,6 +69,7 @@
     <div class="top-nav">
       <button class="home-btn" id="back-home">🏠 בית</button>
       <input type="text" id="url-bar" class="url-bar" />
+      <a id="open-ext" class="ext-btn" target="_blank">פתח בחלון ↗</a>
     </div>
     <iframe id="web-frame"></iframe>
   </div>
@@ -85,7 +84,7 @@
     <div class="chat-box" id="chat-box"></div>
     <div class="sheet-footer">
       <button class="mic-btn" id="mic-btn">🎤</button>
-      <input type="text" id="chat-input" class="chat-input" placeholder="כתוב או דבר (למשל: תפתח יוטיוב)..." />
+      <input type="text" id="chat-input" class="chat-input" placeholder="אמור לי מה לפתוח או לחפש..." />
       <button class="send-btn" id="send-btn">שלח</button>
     </div>
   </div>
@@ -96,29 +95,39 @@
     const browserScreen = document.getElementById('browser-screen');
     const frame = document.getElementById('web-frame');
     const urlBar = document.getElementById('url-bar');
+    const openExt = document.getElementById('open-ext');
     const homeInput = document.getElementById('home-input');
     const sheet = document.getElementById('ai-sheet');
     const chatBox = document.getElementById('chat-box');
     const chatInput = document.getElementById('chat-input');
     let history = [];
 
-    // פתיחת אתר ישירות על המסך המרכזי באפליקציה
+    // פתיחת כל אתר על המסך (שימוש ב-Bing/Embed לאתרים שחוסמים מסגרת פנימית)
     function openUrl(u) {
       if (!u.startsWith('http')) u = 'https://' + u;
       homeScreen.style.display = 'none';
       browserScreen.style.display = 'flex';
       urlBar.value = u;
-      frame.src = u;
-      setTimeout(() => { sheet.style.display = 'none'; }, 900);
+      openExt.href = u;
+
+      // המרת קישורי יוטיוב להטמעה חוקית שעובדת בתוך האפליקציה!
+      if (u.includes('https://youtube.com')) {
+        const q = decodeURIComponent(u.split('search_query=')[1] || '');
+        frame.src = `https://bing.com{encodeURIComponent(q + ' site:youtube.com')}`;
+      } else if (u.includes('youtube.com') && !u.includes('/embed/')) {
+        frame.src = 'https://bing.com';
+      } else {
+        frame.src = u;
+      }
+      setTimeout(() => { sheet.style.display = 'none'; }, 1000);
     }
 
     urlBar.addEventListener('keydown', (e) => { if (e.key === 'Enter') openUrl(urlBar.value.trim()); });
-
     document.getElementById('home-go').onclick = () => {
       const val = homeInput.value.trim();
       if (!val) return;
       if (val.includes('.') && !val.includes(' ')) openUrl(val);
-      else { sheet.style.display = 'flex'; chatInput.value = val; send(); }
+      else openUrl(`https://bing.com{encodeURIComponent(val)}`);
     };
 
     homeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('home-go').click(); });
@@ -133,11 +142,12 @@
       d.className = role === 'user' ? 'msg-u' : 'msg-a';
       d.innerText = text;
       if (actionUrl) {
-        const linkBtn = document.createElement('button');
-        linkBtn.innerText = '🌐 פתח אתר במסך מלא';
-        linkBtn.style.cssText = 'display:block; margin-top:8px; background:#ec3b76; color:#fff; border:none; border-radius:8px; padding:6px 12px; font-weight:600; cursor:pointer;';
-        linkBtn.onclick = () => window.open(actionUrl, '_blank');
-        d.appendChild(linkBtn);
+        const btn = document.createElement('a');
+        btn.href = actionUrl;
+        btn.target = '_blank';
+        btn.innerText = '🌐 פתח אתר ישירות בדפדפן ↗';
+        btn.style.cssText = 'display:inline-block; margin-top:8px; background:#ec3b76; color:#fff; border-radius:8px; padding:6px 12px; font-weight:600; text-decoration:none; font-size:13px;';
+        d.appendChild(btn);
       }
       chatBox.appendChild(d);
       chatBox.scrollTop = chatBox.scrollHeight;
@@ -150,52 +160,15 @@
       window.speechSynthesis.speak(u);
     }
 
-    // זיהוי אוטומטי של בקשות פתיחת אתר (יוטיוב, ויקיפדיה, קסטרו, זאפ, וואלה וכו')
-    function detectLocalNavigation(text) {
-      const t = text.toLowerCase();
-      const sites = [
-        { keys: ['יוטיוב', 'youtube'], url: 'https://youtube.com', search: 'https://youtube.com' },
-        { keys: ['ויקיפדיה', 'wikipedia'], url: 'https://wikipedia.org', search: 'https://wikipedia.org' },
-        { keys: ['זאפ', 'zap'], url: 'https://zap.co.il', search: 'https://zap.co.il' },
-        { keys: ['קסטרו', 'castro'], url: 'https://castro.com', search: 'https://castro.com' },
-        { keys: ['וואלה', 'walla'], url: 'https://walla.co.il' },
-        { keys: ['מאקו', 'mako'], url: 'https://mako.co.il' },
-        { keys: ['גוגל', 'google'], url: 'https://google.com', search: 'https://google.com' }
-      ];
-
-      const isOpenCmd = /פתח|תפתח|כנס|היכנס|עבור|תעבור|חפש|תחפש|הראה|תראה/.test(t);
-      if (!isOpenCmd) return null;
-
-      for (const s of sites) {
-        const hit = s.keys.find(k => t.includes(k));
-        if (hit) {
-          const afterSite = t.split(hit)[1]?.replace(/לי|את|על|ב|ל/g, '').trim();
-          if (afterSite && afterSite.length > 1 && s.search) {
-            return { url: s.search + encodeURIComponent(afterSite), reply: `פותח עבורך חיפוש ב-${hit}: ${afterSite}...` };
-          }
-          return { url: s.url, reply: `פותח עבורך את ${hit} על המסך...` };
-        }
-      }
-      return null;
-    }
-
     async function send() {
       const q = chatInput.value.trim();
       if (!q) return;
       chatInput.value = '';
       addMsg('user', q);
 
-      const nav = detectLocalNavigation(q);
-      if (nav) {
-        addMsg('ai', nav.reply, nav.url);
-        speak(nav.reply);
-        openUrl(nav.url);
-        return;
-      }
-
       const loader = document.createElement('div');
       loader.className = 'msg-a';
-      loader.innerText = 'חושב...';
+      loader.innerText = 'מבצע עבורך...';
       chatBox.appendChild(loader);
 
       try {
@@ -203,8 +176,8 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            pageUrl: urlBar.value || 'Stora Home',
-            pageText: 'אתר פתוח באפליקציה: ' + (urlBar.value || 'מסך הבית של Stora'),
+            pageUrl: urlBar.value || '',
+            pageText: '',
             chatHistory: history,
             userQuestion: q
           })
@@ -212,11 +185,12 @@
         const data = await res.json();
         loader.remove();
 
-        const targetUrl = data.text?.startsWith('http') ? data.text : '';
-        addMsg('ai', data.reply, targetUrl);
+        addMsg('ai', data.reply, data.url || '');
         speak(data.reply);
-        if (targetUrl) openUrl(targetUrl);
 
+        if (data.action === 'open_url' && data.url) {
+          openUrl(data.url);
+        }
         history.push({ role: 'user', content: q }, { role: 'assistant', content: data.reply });
       } catch {
         loader.innerText = 'שגיאה בחיבור לשרת.';
