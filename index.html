@@ -119,10 +119,9 @@
       if (mode === 'youtube') {
         const q = param || 'מוזיקה ישראלית';
         const ytUrl = buildUrl(['www', 'youtube', 'com']) + '/results?search_query=' + encodeURIComponent(q);
-        const embedUrl = buildUrl(['www', 'youtube-nocookie', 'com']) + '/embed?listType=search&list=' + encodeURIComponent(q);
         urlBar.value = 'YouTube: ' + q;
         extLink.href = ytUrl;
-        frame.src = embedUrl;
+        frame.src = BASE_SERVER + '/api/youtube?q=' + encodeURIComponent(q);
       } else if (mode === 'wiki') {
         const q = param || '';
         const wikiUrl = q
