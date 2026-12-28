@@ -122,7 +122,8 @@
       const val = homeInput.value.trim();
       if (!val) return;
       if (val.includes('.') && !val.includes(' ')) openUrl(val);
-      else openUrl(`https://bing.com{encodeURIComponent(val)}`);
+           else openUrl('https://' + 'https://bing.com' + '/search?q=' + encodeURIComponent(val));
+
     };
 
     homeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('home-go').click(); });
