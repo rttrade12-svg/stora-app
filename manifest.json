@@ -1,6 +1,7 @@
 {
   "name": "Stora AI",
   "short_name": "Stora AI",
+  "description": "עוזר אישי וסטייליסט חכם מבוסס AI",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -8,14 +9,14 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "icon.jpg",
+      "src": "icon.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png"
     },
     {
-      "src": "icon.jpg",
+      "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }

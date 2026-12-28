@@ -251,5 +251,7 @@
       rec.onresult = (e) => { chatInput.value = e.results[0][0].transcript; send(); };
     }
   </script>
+  <script>navigator.serviceWorker?.register('sw.js');</script>
+
 </body>
 </html>
