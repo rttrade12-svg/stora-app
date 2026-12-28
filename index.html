@@ -23,13 +23,15 @@
     .main-search { flex: 1; border: none; outline: none; padding: 10px 16px; font-size: 16px; color: #111827; background: transparent; }
     .search-submit { background: #ec3b76; color: #fff; border: none; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 15px; cursor: pointer; }
     .quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; max-width: 440px; }
-    .q-btn { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .q-btn { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+
     .browser-screen { display: none; flex-direction: column; flex: 1; height: 100%; }
     .top-nav { display: flex; gap: 8px; padding: 8px 12px; background: #0f172a; align-items: center; }
-    .home-btn { background: #ec3b76; color: #fff; border: none; border-radius: 99px; padding: 6px 12px; font-weight: 600; font-size: 13px; }
+    .home-btn { background: #ec3b76; color: #fff; border: none; border-radius: 99px; padding: 6px 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .url-bar { flex: 1; padding: 7px 12px; border-radius: 99px; border: none; background: #1e293b; color: #fff; font-size: 13px; direction: ltr; }
     .ext-link { background: #2563eb; color: #fff; border-radius: 99px; padding: 6px 10px; font-size: 12px; text-decoration: none; white-space: nowrap; }
     iframe { flex: 1; width: 100%; border: none; background: #fff; }
+
     .ai-fab {
       position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #0f172a, #ec3b76);
       color: #fff; border: none; border-radius: 999px; padding: 13px 22px; font-size: 15px; font-weight: 700;
@@ -37,10 +39,10 @@
     }
     .ai-sheet {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-radius: 22px 22px 0 0;
-      box-shadow: 0 -10px 30px rgba(0,0,0,0.28); z-index: 200; display: none; flex-direction: column; max-height: 78dvh;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.28); z-index: 200; display: none; flex-direction: column; max-height: 80dvh;
     }
     .sheet-header { background: #0f172a; color: #fff; padding: 14px 16px; border-radius: 22px 22px 0 0; display: flex; justify-content: space-between; align-items: center; }
-    .chat-box { flex: 1; overflow-y: auto; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; gap: 10px; min-height: 200px; }
+    .chat-box { flex: 1; overflow-y: auto; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; gap: 10px; min-height: 220px; }
     .msg-u { background: #ec3b76; color: #fff; padding: 10px 14px; border-radius: 16px 16px 2px 16px; align-self: flex-start; max-width: 82%; font-size: 14px; }
     .msg-a { background: #fff; color: #0f172a; border: 1px solid #e2e8f0; padding: 10px 14px; border-radius: 16px 16px 16px 2px; align-self: flex-end; max-width: 92%; font-size: 14px; white-space: pre-wrap; }
     .sheet-footer { padding: 10px; background: #fff; border-top: 1px solid #e2e8f0; display: flex; gap: 6px; }
@@ -53,13 +55,14 @@
   <div class="home-screen" id="home-screen">
     <img src="icon.jpg" alt="STORA" class="hero-logo" />
     <div class="search-card">
-      <input type="text" id="home-input" class="main-search" placeholder="חפש מוצר, סרטון או שאל את Stora AI..." />
+      <input type="text" id="home-input" class="main-search" placeholder="חפש מוצר, אתר או שאל את Stora AI..." />
       <button class="search-submit" id="home-go">חפש</button>
     </div>
     <div class="quick-links">
-      <button class="q-btn" data-url="https://wikipedia.org">📚 ויקיפדיה</button>
-      <button class="q-btn" data-url="youtube:מוזיקה רגועה">▶️ נגן יוטיוב</button>
-      <button class="q-btn" id="open-style-chat">✨ ייעוץ סטייל AI</button>
+      <button class="q-btn" id="btn-wiki">📚 ויקיפדיה</button>
+      <button class="q-btn" id="btn-yt">▶️ יוטיוב</button>
+      <button class="q-btn" id="btn-shop">🛍️ קניות וסטייל</button>
+      <button class="q-btn" id="btn-google">🔍 חיפוש ברשת</button>
     </div>
   </div>
 
@@ -76,19 +79,19 @@
 
   <div class="ai-sheet" id="ai-sheet">
     <div class="sheet-header">
-      <strong>✨ Stora AI — שולט במסך עבורך</strong>
+      <strong>✨ Stora AI — העוזר האישי שלך</strong>
       <button id="close-ai" style="background:#334155; color:#fff; border:none; border-radius:8px; padding:4px 10px;">סגור ✕</button>
     </div>
     <div class="chat-box" id="chat-box"></div>
     <div class="sheet-footer">
       <button class="mic-btn" id="mic-btn">🎤</button>
-      <input type="text" id="chat-input" class="chat-input" placeholder="אמור לי מה לפתוח או לנגן..." />
+      <input type="text" id="chat-input" class="chat-input" placeholder="כתוב או דבר (למשל: חפש ביוטיוב, תמליץ בגדים)..." />
       <button class="send-btn" id="send-btn">שלח</button>
     </div>
   </div>
 
   <script>
-    const BASE_SERVER = 'https://stora-bdus.' + 'onrender.com';
+    const BASE_SERVER = ['https://stora-bdus', 'onrender', 'com'].join('.');
     const homeScreen = document.getElementById('home-screen');
     const browserScreen = document.getElementById('browser-screen');
     const frame = document.getElementById('web-frame');
@@ -105,48 +108,84 @@
       if (e.data?.type === 'PAGE_LOADED') currentLivePageText = e.data.text || '';
     });
 
-    function openUrl(u) {
+    function buildUrl(parts) {
+      return 'https://' + parts.join('.');
+    }
+
+    function openSmartView(mode, param) {
       homeScreen.style.display = 'none';
       browserScreen.style.display = 'flex';
 
-      // נגן יוטיוב רשמי ללא חסימות iframe!
-      if (u.startsWith('youtube:') || u.includes('youtube.com') || u.includes('youtu.be')) {
-        let q = u.replace('youtube:', '');
-        if (u.includes('search_query=')) q = decodeURIComponent(u.split('search_query=')[1].split('&')[0]);
-        else if (u.includes('q=')) q = decodeURIComponent(u.split('q=')[1].split('&')[0]);
-        else if (q.includes('http')) q = 'מוזיקה ישראלית';
+      if (mode === 'youtube') {
+        const q = param || 'מוזיקה ישראלית';
+        const ytUrl = buildUrl(['www', 'youtube', 'com']) + '/results?search_query=' + encodeURIComponent(q);
+        const embedUrl = buildUrl(['www', 'youtube-nocookie', 'com']) + '/embed?listType=search&list=' + encodeURIComponent(q);
         urlBar.value = 'YouTube: ' + q;
-        extLink.href = 'https://www.' + 'https://youtube.com' + encodeURIComponent(q);
-        frame.src = 'https://www.' + 'https://youtube-nocookie.com' + encodeURIComponent(q);
-      } else {
-        if (!u.startsWith('http')) u = 'https://' + u;
-        urlBar.value = u;
-        extLink.href = u;
-        frame.src = `${BASE_SERVER}/api/browse?url=${encodeURIComponent(u)}`;
+        extLink.href = ytUrl;
+        frame.src = embedUrl;
+      } else if (mode === 'wiki') {
+        const q = param || '';
+        const wikiUrl = q
+          ? buildUrl(['he', 'm', 'wikipedia', 'org']) + '/w/index.php?search=' + encodeURIComponent(q)
+          : buildUrl(['he', 'm', 'wikipedia', 'org']);
+        urlBar.value = wikiUrl;
+        extLink.href = wikiUrl;
+        frame.src = wikiUrl;
+      } else if (mode === 'web') {
+        let target = param;
+        if (!target.startsWith('http')) target = 'https://' + target;
+        urlBar.value = target;
+        extLink.href = target;
+        // טוען דרך השרת של Stora כדי לעקוף חסימות דפדפן
+        frame.src = BASE_SERVER + '/api/browse?url=' + encodeURIComponent(target);
       }
-      setTimeout(() => { sheet.style.display = 'none'; }, 1000);
+      setTimeout(() => { sheet.style.display = 'none'; }, 900);
     }
 
-    urlBar.addEventListener('keydown', (e) => { if (e.key === 'Enter') openUrl(urlBar.value.trim()); });
-    document.getElementById('home-go').onclick = () => {
+    // שורת חיפוש ראשית במסך הבית
+    function handleMainSearch() {
       const val = homeInput.value.trim();
       if (!val) return;
-      if (val.toLowerCase().includes('youtube') || val.includes('יוטיוב')) openUrl('youtube:' + val.replace(/youtube|יוטיוב/gi, '').trim());
-      else if (val.includes('.') && !val.includes(' ')) openUrl(val);
-      else openUrl('https://he.m.' + 'wikipedia.org/w/index.php?search=' + encodeURIComponent(val));
-    };
+      const low = val.toLowerCase();
 
-    homeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('home-go').click(); });
-    document.querySelectorAll('.q-btn[data-url]').forEach(b => b.onclick = () => openUrl(b.dataset.url));
-    document.getElementById('open-style-chat').onclick = () => { sheet.style.display = 'flex'; };
+      if (low.includes('יוטיוב') || low.includes('youtube')) {
+        openSmartView('youtube', val.replace(/יוטיוב|youtube/gi, '').trim());
+      } else if (val.includes('.') && !val.includes(' ')) {
+        openSmartView('web', val);
+      } else {
+        // פותח את הצ'אט של Stora AI ומבצע חיפוש/תשובה חכמה מיד!
+        sheet.style.display = 'flex';
+        chatInput.value = val;
+        send();
+      }
+    }
+
+    document.getElementById('home-go').onclick = handleMainSearch;
+    homeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleMainSearch(); });
+
+    // כפתורי קיצור במסך הבית
+    document.getElementById('btn-wiki').onclick = () => openSmartView('wiki', '');
+    document.getElementById('btn-yt').onclick = () => openSmartView('youtube', 'שירים חדשים');
+    document.getElementById('btn-shop').onclick = () => { sheet.style.display = 'flex'; chatInput.value = 'תמליץ לי על סטייל לבוש מומלץ'; send(); };
+    document.getElementById('btn-google').onclick = () => { sheet.style.display = 'flex'; chatInput.focus(); };
+
+    urlBar.addEventListener('keydown', (e) => { if (e.key === 'Enter') openSmartView('web', urlBar.value.trim()); });
     document.getElementById('back-home').onclick = () => { browserScreen.style.display = 'none'; homeScreen.style.display = 'flex'; frame.src = ''; currentLivePageText = ''; };
     document.getElementById('open-ai').onclick = () => { sheet.style.display = 'flex'; };
     document.getElementById('close-ai').onclick = () => { sheet.style.display = 'none'; };
 
-    function addMsg(role, text) {
+    function addMsg(role, text, actionLink = '') {
       const d = document.createElement('div');
       d.className = role === 'user' ? 'msg-u' : 'msg-a';
       d.innerText = text;
+      if (actionLink) {
+        const btn = document.createElement('a');
+        btn.href = actionLink;
+        btn.target = '_blank';
+        btn.innerText = '🌐 פתח אתר באפליקציה החיצונית ↗';
+        btn.style.cssText = 'display:inline-block; margin-top:8px; background:#ec3b76; color:#fff; border-radius:8px; padding:7px 12px; font-weight:600; text-decoration:none; font-size:13px;';
+        d.appendChild(btn);
+      }
       chatBox.appendChild(d);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
@@ -166,19 +205,27 @@
 
       if (/יוטיוב|youtube|סרטון|שיר/i.test(q)) {
         const topic = q.replace(/תפתח|פתח|חפש|תחפש|לי|את|ביוטיוב|יוטיוב|youtube/gi, '').trim() || 'מוזיקה';
-        addMsg('ai', `מנגן עבורך ביוטיוב: ${topic}...`);
+        const ytDirect = buildUrl(['www', 'youtube', 'com']) + '/results?search_query=' + encodeURIComponent(topic);
+        addMsg('ai', `מנגן עבורך: ${topic}...`, ytDirect);
         speak(`מנגן עבורך ${topic}`);
-        openUrl('youtube:' + topic);
+        openSmartView('youtube', topic);
+        return;
+      }
+
+      if (/ויקיפדיה|wikipedia/i.test(q)) {
+        const topic = q.replace(/תפתח|פתח|חפש|תחפש|לי|את|בויקיפדיה|ויקיפדיה|wikipedia/gi, '').trim();
+        addMsg('ai', `פותח ויקיפדיה${topic ? ': ' + topic : ''}...`);
+        openSmartView('wiki', topic);
         return;
       }
 
       const loader = document.createElement('div');
       loader.className = 'msg-a';
-      loader.innerText = 'מבצע עבורך...';
+      loader.innerText = 'חושב ומבצע...';
       chatBox.appendChild(loader);
 
       try {
-        const res = await fetch(`${BASE_SERVER}/api/ask`, {
+        const res = await fetch(BASE_SERVER + '/api/ask', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ pageUrl: urlBar.value || 'Stora Home', pageText: currentLivePageText, chatHistory: history, userQuestion: q })
@@ -186,16 +233,16 @@
         const data = await res.json();
         loader.remove();
 
-        addMsg('ai', data.reply);
+        addMsg('ai', data.reply, data.url || '');
         speak(data.reply);
 
-        if (data.action === 'open_url' && data.url) openUrl(data.url);
+        if (data.action === 'open_url' && data.url) openSmartView('web', data.url);
         else if (data.action === 'click_text' && data.text) { frame.contentWindow.postMessage({ type: 'AI_CLICK', text: data.text }, '*'); setTimeout(() => { sheet.style.display = 'none'; }, 900); }
         else if (data.action === 'scroll') { frame.contentWindow.postMessage({ type: 'AI_SCROLL', amount: data.direction === 'up' ? -500 : 500 }, '*'); setTimeout(() => { sheet.style.display = 'none'; }, 700); }
 
         history.push({ role: 'user', content: q }, { role: 'assistant', content: data.reply });
       } catch {
-        loader.innerText = 'שגיאה בחיבור לשרת.';
+        loader.innerText = 'שגיאה בחיבור לשרת. המתן מספר שניות ונסה שוב.';
       }
     }
 
