@@ -23,7 +23,7 @@
     .main-search { flex: 1; border: none; outline: none; padding: 10px 16px; font-size: 16px; color: #111827; background: transparent; }
     .search-submit { background: #ec3b76; color: #fff; border: none; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 15px; cursor: pointer; }
     .quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; max-width: 440px; }
-    .q-btn { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .q-btn { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
 
     .browser-screen { display: none; flex-direction: column; flex: 1; height: 100%; }
     .top-nav { display: flex; gap: 8px; padding: 8px 12px; background: #0f172a; align-items: center; }
@@ -62,7 +62,7 @@
       <button class="q-btn" id="btn-wiki">📚 ויקיפדיה</button>
       <button class="q-btn" id="btn-yt">▶️ יוטיוב</button>
       <button class="q-btn" id="btn-shop">🛍️ קניות וסטייל</button>
-      <button class="q-btn" id="btn-google">🔍 חיפוש ברשת</button>
+      <button class="q-btn" id="btn-chat">✨ צ'אט חופשי</button>
     </div>
   </div>
 
@@ -85,7 +85,7 @@
     <div class="chat-box" id="chat-box"></div>
     <div class="sheet-footer">
       <button class="mic-btn" id="mic-btn">🎤</button>
-      <input type="text" id="chat-input" class="chat-input" placeholder="כתוב או דבר (למשל: חפש ביוטיוב, תמליץ בגדים)..." />
+      <input type="text" id="chat-input" class="chat-input" placeholder="כתוב או דבר..." />
       <button class="send-btn" id="send-btn">שלח</button>
     </div>
   </div>
@@ -136,13 +136,11 @@
         if (!target.startsWith('http')) target = 'https://' + target;
         urlBar.value = target;
         extLink.href = target;
-        // טוען דרך השרת של Stora כדי לעקוף חסימות דפדפן
         frame.src = BASE_SERVER + '/api/browse?url=' + encodeURIComponent(target);
       }
       setTimeout(() => { sheet.style.display = 'none'; }, 900);
     }
 
-    // שורת חיפוש ראשית במסך הבית
     function handleMainSearch() {
       const val = homeInput.value.trim();
       if (!val) return;
@@ -153,7 +151,6 @@
       } else if (val.includes('.') && !val.includes(' ')) {
         openSmartView('web', val);
       } else {
-        // פותח את הצ'אט של Stora AI ומבצע חיפוש/תשובה חכמה מיד!
         sheet.style.display = 'flex';
         chatInput.value = val;
         send();
@@ -163,11 +160,10 @@
     document.getElementById('home-go').onclick = handleMainSearch;
     homeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleMainSearch(); });
 
-    // כפתורי קיצור במסך הבית
     document.getElementById('btn-wiki').onclick = () => openSmartView('wiki', '');
     document.getElementById('btn-yt').onclick = () => openSmartView('youtube', 'שירים חדשים');
     document.getElementById('btn-shop').onclick = () => { sheet.style.display = 'flex'; chatInput.value = 'תמליץ לי על סטייל לבוש מומלץ'; send(); };
-    document.getElementById('btn-google').onclick = () => { sheet.style.display = 'flex'; chatInput.focus(); };
+    document.getElementById('btn-chat').onclick = () => { sheet.style.display = 'flex'; chatInput.focus(); };
 
     urlBar.addEventListener('keydown', (e) => { if (e.key === 'Enter') openSmartView('web', urlBar.value.trim()); });
     document.getElementById('back-home').onclick = () => { browserScreen.style.display = 'none'; homeScreen.style.display = 'flex'; frame.src = ''; currentLivePageText = ''; };
